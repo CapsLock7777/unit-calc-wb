@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit-калькулятор для маркетплейсов</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        h2 {
+            margin-bottom: 20px;
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .vat-options {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .vat-option {
+            padding: 6px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            background: white;
+            font-size: 13px;
+        }
+        
+        .vat-option.selected {
+            border-color: #3498db;
+            background: #3498db;
+            color: white;
+        }
+        
+        .tax-systems {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .tax-option {
+            border: 2px solid #ddd;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .tax-option.selected {
+            border-color: #27ae60;
+            background: #f8fff9;
+        }
+        
+        .expense-row {
+            display: grid;
+            grid-template-columns: 0.75fr 80px 80px 70px 70px 60px 50px 70px 40px;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .expense-type {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        
+        .expense-type-option {
+            padding: 4px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        
+        .expense-type-option.selected {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .calculated-amount {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            padding: 4px;
+            background: #f0f0f0;
+            border-radius: 3px;
+        }
+        
+        .usn-amount {
+            font-size: 12px;
+            color: #27ae60;
+            text-align: center;
+            padding: 4px;
+            background: #f8fff9;
+            border-radius: 3px;
+            font-weight: bold;
+            border: 1px solid #27ae60;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn-add {
+            background: #27ae60;
+        }
+        
+        .btn-remove {
+            background: #e74c3c;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            min-width: 30px;
+        }
+        
+        .results {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 8px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+        
+        .profit {
+            font-size: 20px;
+            font-weight: bold;
+            color: #27ae60;
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .loss {
+            color: #e74c3c;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .vat-info {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .official-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            font-size: 12px;
+            min-width: 50px;
+        }
+        
+        .vat-credit {
+            color: #e67e22;
+            font-weight: bold;
+        }
+        
+        .vat-no-deduct {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .special-expense {
+            background: #fff3cd !important;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .expense-params {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+            flex-wrap: wrap;
+            grid-column: 1 / -1;
+        }
+        
+        .param-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+        }
+        
+        .param-input {
+            width: 80px;
+            padding: 4px;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .expense-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .tax-systems {
+                grid-template-columns: 1fr;
+            }
+            
+            .vat-options {
+                flex-direction: column;
+            }
+            
+            .expense-params {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Unit-калькулятор для маркетплейсов</h1>
+        
+        <!-- Система налогообложения -->
+        <div class="section">
+            <h2>Система налогообложения</h2>
+            <div class="tax-systems">
+                <div class="tax-option" data-system="usn6">
+                    <strong>УСН 6%</strong><br>
+                    <small>Доходы</small>
+                </div>
+                <div class="tax-option" data-system="usn15">
+                    <strong>УСН 15%</strong><br>
+                    <small>Доходы минус расходы</small>
+                </div>
+                <div class="tax-option" data-system="usn6_vat">
+                    <strong>УСН 6% + НДС</strong><br>
+                    <small>С выбранной ставкой</small>
+                </div>
+                <div class="tax-option selected" data-system="usn15_vat">
+                    <strong>УСН 15% + НДС</strong><br>
+                    <small>С выбранной ставкой</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Доходы -->
+        <div class="section">
+            <h2>Доходы</h2>
+            <div class="input-group">
+                <label for="revenue">Выручка от продаж (руб.)</label>
+                <input type="number" id="revenue" placeholder="Введите сумму" value="100000">
+            </div>
+            <div class="input-group" id="revenue-vat-section">
+                <label>Ставка НДС на выручку</label>
+                <div class="vat-options">
+                    <div class="vat-option" data-vat="0">Без НДС</div>
+                    <div class="vat-option" data-vat="5">5% НДС</div>
+                    <div class="vat-option" data-vat="7">7% НДС</div>
+                    <div class="vat-option selected" data-vat="10">10% НДС</div>
+                    <div class="vat-option" data-vat="22">22% НДС</div>
+                </div>
+                <div class="vat-info" id="vat-info">
+                    * При ставках 5% и 7% входящий НДС не принимается к вычету
+                </div>
+            </div>
+        </div>
+        
+        <!-- Расходы -->
+        <div class="section">
+            <h2>Расходы</h2>
+            <div id="expenses-container">
+                <!-- Специальный расход: Логистика -->
+                <div class="expense-row special-expense" data-special="logistics">
+                    <input type="text" class="expense-name" placeholder="Название расхода" value="Логистика" readonly>
+                    <div class="expense-type">
+                        <div class="expense-type-option selected" data-type="fixed">Сумма</div>
+                        <div class="expense-type-option" data-type="percent">%</div>
+                    </div>
+                    <input type="number" class="expense-amount" placeholder="Сумма" value="5000">
+                    <input type="number" class="expense-percent" placeholder="%" value="0" style="display: none;">
+                    <div class="calculated-amount">5000.00 руб.</div>
+                    <div class="usn-amount">5000.00 руб.</div>
+                    <select class="vat-rate">
+                        <option value="0">Без НДС</option>
+                        <option value="5">5% НДС</option>
+                        <option value="7">7% НДС</option>
+                        <option value="10">10% НДС</option>
+                        <option value="22" selected>22% НДС</option>
+                    </select>
+                    <input type="text" class="vat-amount" placeholder="НДС" readonly value="901.64">
+                    <label class="official-checkbox">
+                        <input type="checkbox" class="official" checked> Офиц.
+                    </label>
+                    <button class="btn btn-remove">×</button>
+                    <div class="expense-params">
+                        <div class="param-group">
+                            <span>% выкупа товара:</span>
+                            <input type="number" class="param-input logistics-buyout-rate" value="85" min="0" max="100">
+                            <span>%</span>
+                        </div>
+                        <div class="param-group">
+                            <span>Обратная логистика:</span>
+                            <input type="number" class="param-input logistics-return-cost" value="50" min="0">
+                            <span>руб./ед.</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Специальный расход: Хранение -->
+                <div class="expense-row special-expense" data-special="storage">
+                    <input type="text" class="expense-name" placeholder="Название расхода" value="Хранение" readonly>
+                    <div class="expense-type">
+                        <div class="expense-type-option selected" data-type="fixed">Сумма</div>
+                        <div class="expense-type-option" data-type="percent">%</div>
+                    </div>
+                    <input type="number" class="expense-amount" placeholder="Сумма" value="3000">
+                    <input type="number" class="expense-percent" placeholder="%" value="0" style="display: none;">
+                    <div class="calculated-amount">3000.00 руб.</div>
+                    <div class="usn-amount">3000.00 руб.</div>
+                    <select class="vat-rate">
+                        <option value="0">Без НДС</option>
+                        <option value="5">5% НДС</option>
+                        <option value="7">7% НДС</option>
+                        <option value="10">10% НДС</option>
+                        <option value="22" selected>22% НДС</option>
+                    </select>
+                    <input type="text" class="vat-amount" placeholder="НДС" readonly value="540.98">
+                    <label class="official-checkbox">
+                        <input type="checkbox" class="official" checked> Офиц.
+                    </label>
+                    <button class="btn btn-remove">×</button>
+                    <div class="expense-params">
+                        <div class="param-group">
+                            <span>Период оборачиваемости:</span>
+                            <input type="number" class="param-input storage-turnover-days" value="30" min="1">
+                            <span>дней</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Специальный расход: Эквайринг -->
+                <div class="expense-row special-expense" data-special="acquiring">
+                    <input type="text" class="expense-name" placeholder="Название расхода" value="Эквайринг" readonly>
+                    <div class="expense-type">
+                        <div class="expense-type-option" data-type="fixed">Сумма</div>
+                        <div class="expense-type-option selected" data-type="percent">%</div>
+                    </div>
+                    <input type="number" class="expense-amount" placeholder="Сумма" value="0" style="display: none;">
+                    <input type="number" class="expense-percent" placeholder="%" value="1.75">
+                    <div class="calculated-amount">1750.00 руб.</div>
+                    <div class="usn-amount">1750.00 руб.</div>
+                    <select class="vat-rate">
+                        <option value="0">Без НДС</option>
+                        <option value="5">5% НДС</option>
+                        <option value="7">7% НДС</option>
+                        <option value="10">10% НДС</option>
+                        <option value="22" selected>22% НДС</option>
+                    </select>
+                    <input type="text" class="vat-amount" placeholder="НДС" readonly value="315.57">
+                    <label class="official-checkbox">
+                        <input type="checkbox" class="official" checked> Офиц.
+                    </label>
+                    <button class="btn btn-remove">×</button>
+                    <div class="expense-params">
+                        <div class="param-group">
+                            <span>Ставка эквайринга:</span>
+                            <input type="number" class="param-input acquiring-rate" value="2.5" min="0" max="100" step="0.01">
+                            <span>%</span>
+                        </div>
+                        <div class="param-group">
+                            <span>Скидка ВБ покупателю (СПП):</span>
+                            <input type="number" class="param-input acquiring-spp" value="30" min="0" max="100" step="0.01">
+                            <span>%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Специальный расход: КВВ -->
+                <div class="expense-row special-expense" data-special="kvv">
+                    <input type="text" class="expense-name" placeholder="Название расхода" value="КВВ (Wildberries)" readonly>
+                    <div class="expense-type">
+                        <div class="expense-type-option" data-type="fixed">Сумма</div>
+                        <div class="expense-type-option selected" data-type="percent">%</div>
+                    </div>
+                    <input type="number" class="expense-amount" placeholder="Сумма" value="0" style="display: none;">
+                    <input type="number" class="expense-percent" placeholder="%" value="25">
+                    <div class="calculated-amount">25000.00 руб.</div>
+                    <div class="usn-amount">20491.80 руб.</div>
+                    <select class="vat-rate">
+                        <option value="0">Без НДС</option>
+                        <option value="5">5% НДС</option>
+                        <option value="7">7% НДС</option>
+                        <option value="10">10% НДС</option>
+                        <option value="22" selected>22% НДС</option>
+                    </select>
+                    <input type="text" class="vat-amount" placeholder="НДС" readonly value="4508.20">
+                    <label class="official-checkbox">
+                        <input type="checkbox" class="official" checked> Офиц.
+                    </label>
+                    <button class="btn btn-remove">×</button>
+                    <div class="expense-params">
+                        <div class="param-group">
+                            <span>Комиссия ВБ:</span>
+                            <input type="number" class="param-input kvv-rate" value="25" min="0" max="100" step="0.01">
+                            <span>%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Результаты -->
+        <div class="results" id="results">
+            <h2>Результаты расчета</h2>
+            
+            <div class="result-item">
+                <span>Выручка:</span>
+                <span id="result-revenue">100000.00 руб.</span>
+            </div>
+            
+            <div class="result-item" id="result-revenue-vat-item">
+                <span>НДС в выручке:</span>
+                <span id="result-revenue-vat">9090.91 руб.</span>
+            </div>
+            
+            <div class="result-item" id="result-revenue-without-vat-item">
+                <span>Выручка для УСН:</span>
+                <span id="result-revenue-without-vat">90909.09 руб.</span>
+            </div>
+            
+            <div class="result-item">
+                <span>Все расходы:</span>
+                <span id="result-total-expenses">34750.00 руб.</span>
+            </div>
+            
+            <div class="result-item">
+                <span id="official-expenses-label">Официальные расходы (учитываются в налогах):</span>
+                <span id="result-official-expenses">34750.00 руб.</span>
+            </div>
+            
+            <div class="result-item">
+                <span>Неофициальные расходы (не учитываются в налогах):</span>
+                <span id="result-unofficial-expenses">0.00 руб.</span>
+            </div>
+            
+            <div class="result-item" id="result-usn-expenses-item">
+                <span>Расходы УСН:</span>
+                <span id="result-usn-expenses">29241.80 руб.</span>
+            </div>
+            
+            <div class="result-item" id="result-input-vat-item">
+                <span id="input-vat-label">Входящий НДС:</span>
+                <span id="result-input-vat">6266.39 руб.</span>
+            </div>
+            
+            <div class="result-item">
+                <span>Налог УСН:</span>
+                <span id="result-usn-tax">9250.19 руб.</span>
+            </div>
+            
+            <div class="result-item" id="result-vat-tax-item">
+                <span>НДС к уплате:</span>
+                <span id="result-vat-tax">0.00 руб.</span>
+            </div>
+            
+            <div class="result-item" id="result-vat-credit-item">
+                <span>НДС к зачету:</span>
+                <span id="result-vat-credit" class="vat-credit">2824.52 руб.</span>
+            </div>
+            
+            <div class="result-item">
+                <span>Общие налоги:</span>
+                <span id="result-total-tax">9250.19 руб.</span>
+            </div>
+            
+            <div class="profit" id="result-profit">
+                56024.81 руб.
+            </div>
+            
+            <div class="vat-info" id="result-vat-info">
+                * НДС к зачету можно использовать в следующих налоговых периодах
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let revenueVatRate = 10;
+        let currentTaxSystem = 'usn15_vat';
+        
+        function calculateAmountWithoutVAT(amountWithVAT, vatRate) {
+            if (vatRate === 0) return amountWithVAT;
+            return amountWithVAT / (1 + vatRate / 100);
+        }
+        
+        function calculateVATFromAmountWithVAT(amountWithVAT, vatRate) {
+            if (vatRate === 0) return 0;
+            return amountWithVAT * vatRate / (100 + vatRate);
+        }
+        
+        function updateVatVisibility() {
+            const vatSection = document.getElementById('revenue-vat-section');
+            const vatTaxResult = document.getElementById('result-vat-tax-item');
+            const vatCreditResult = document.getElementById('result-vat-credit-item');
+            const revenueVatResult = document.getElementById('result-revenue-vat-item');
+            const revenueWithoutVatResult = document.getElementById('result-revenue-without-vat-item');
+            const inputVatResult = document.getElementById('result-input-vat-item');
+            const inputVatLabel = document.getElementById('input-vat-label');
+            const usnExpensesResult = document.getElementById('result-usn-expenses-item');
+            const vatInfo = document.getElementById('vat-info');
+            const resultVatInfo = document.getElementById('result-vat-info');
+            const officialExpensesLabel = document.getElementById('official-expenses-label');
+            
+            const hasVAT = currentTaxSystem.includes('vat');
+            
+            if (currentTaxSystem === 'usn6' || currentTaxSystem === 'usn6_vat') {
+                officialExpensesLabel.textContent = 'Официальные расходы (не учитываются в налогах):';
+            } else {
+                officialExpensesLabel.textContent = 'Официальные расходы (учитываются в налогах):';
+            }
+            
+            if ((revenueVatRate === 5 || revenueVatRate === 7) && hasVAT) {
+                inputVatLabel.textContent = 'Входящий НДС (не принимается к вычету):';
+            } else {
+                inputVatLabel.textContent = 'Входящий НДС:';
+            }
+            
+            if (hasVAT) {
+                vatSection.style.display = 'block';
+                vatTaxResult.style.display = 'flex';
+                vatCreditResult.style.display = 'flex';
+                revenueVatResult.style.display = 'flex';
+                revenueWithoutVatResult.style.display = 'flex';
+                inputVatResult.style.display = 'flex';
+                usnExpensesResult.style.display = 'flex';
+                
+                if (revenueVatRate === 5 || revenueVatRate === 7) {
+                    vatInfo.textContent = '* При ставках 5% и 7% входящий НДС не принимается к вычету';
+                    vatInfo.style.display = 'block';
+                    resultVatInfo.textContent = '* При ставках 5% и 7% входящий НДС не принимается к вычету';
+                } else {
+                    vatInfo.textContent = '* При ставках 10% и 22% входящий НДС принимается к вычету';
+                    vatInfo.style.display = 'block';
+                    resultVatInfo.textContent = '* НДС к зачету можно использовать в следующих налоговых периодах';
+                }
+            } else {
+                vatSection.style.display = 'none';
+                vatTaxResult.style.display = 'none';
+                vatCreditResult.style.display = 'none';
+                revenueVatResult.style.display = 'none';
+                revenueWithoutVatResult.style.display = 'none';
+                inputVatResult.style.display = 'none';
+                usnExpensesResult.style.display = 'flex';
+                vatInfo.style.display = 'none';
+                resultVatInfo.style.display = 'none';
+                
+                if (currentTaxSystem === 'usn6') {
+                    resultVatInfo.textContent = '* УСН 6% - налог рассчитывается от полной суммы выручки';
+                    resultVatInfo.style.display = 'block';
+                } else if (currentTaxSystem === 'usn15') {
+                    resultVatInfo.textContent = '* УСН 15% - налог рассчитывается от разницы доходов и расходов';
+                    resultVatInfo.style.display = 'block';
+                }
+            }
+            
+            updateExpenseRowsVatVisibility();
+        }
+        
+        function updateVatOptions() {
+            const vatOptionsContainer = document.querySelector('.vat-options');
+            const currentSelected = document.querySelector('.vat-option.selected');
+            const currentVat = currentSelected ? parseFloat(currentSelected.dataset.vat) : 0;
+            
+            if (currentTaxSystem === 'usn6_vat') {
+                vatOptionsContainer.innerHTML = `
+                    <div class="vat-option ${currentVat === 5 ? 'selected' : ''}" data-vat="5">5% НДС</div>
+                    <div class="vat-option ${currentVat === 7 ? 'selected' : ''}" data-vat="7">7% НДС</div>
+                `;
+                
+                if (currentVat !== 5 && currentVat !== 7) {
+                    revenueVatRate = 5;
+                    vatOptionsContainer.querySelector('.vat-option[data-vat="5"]').classList.add('selected');
+                } else {
+                    revenueVatRate = currentVat;
+                }
+            } else if (currentTaxSystem === 'usn15_vat') {
+                vatOptionsContainer.innerHTML = `
+                    <div class="vat-option ${currentVat === 5 ? 'selected' : ''}" data-vat="5">5% НДС</div>
+                    <div class="vat-option ${currentVat === 7 ? 'selected' : ''}" data-vat="7">7% НДС</div>
+                    <div class="vat-option ${currentVat === 10 ? 'selected' : ''}" data-vat="10">10% НДС</div>
+                    <div class="vat-option ${currentVat === 22 ? 'selected' : ''}" data-vat="22">22% НДС</div>
+                `;
+                
+                if (currentVat !== 5 && currentVat !== 7 && currentVat !== 10 && currentVat !== 22) {
+                    revenueVatRate = 5;
+                    vatOptionsContainer.querySelector('.vat-option[data-vat="5"]').classList.add('selected');
+                } else {
+                    revenueVatRate = currentVat;
+                }
+            } else {
+                vatOptionsContainer.innerHTML = `
+                    <div class="vat-option ${currentVat === 0 ? 'selected' : ''}" data-vat="0">Без НДС</div>
+                    <div class="vat-option ${currentVat === 10 ? 'selected' : ''}" data-vat="10">10% НДС</div>
+                    <div class="vat-option ${currentVat === 22 ? 'selected' : ''}" data-vat="22">22% НДС</div>
+                `;
+                revenueVatRate = currentVat;
+            }
+            
+            document.querySelectorAll('.vat-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.vat-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    revenueVatRate = parseFloat(this.dataset.vat);
+                    updateVatVisibility();
+                    calculateTax();
+                });
+            });
+        }
+        
+        function updateExpenseRowsVatVisibility() {
+            const hasVAT = currentTaxSystem.includes('vat');
+            const vatCells = document.querySelectorAll('.expense-row .vat-rate, .expense-row .vat-amount');
+            
+            vatCells.forEach(cell => {
+                if (hasVAT) {
+                    cell.style.display = '';
+                } else {
+                    cell.style.display = 'none';
+                }
+            });
+        }
+        
+        document.querySelectorAll('.tax-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.tax-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                currentTaxSystem = this.dataset.system;
+                
+                updateVatOptions();
+                updateVatVisibility();
+                calculateTax();
+            });
+        });
+        
+        function calculateSpecialExpense(row) {
+            const specialType = row.dataset.special;
+            const baseAmount = parseFloat(row.querySelector('.expense-amount').value) || 0;
+            const percentValue = parseFloat(row.querySelector('.expense-percent').value) || 0;
+            const vatRate = parseFloat(row.querySelector('.vat-rate').value) || 0;
+            const isOfficial = row.querySelector('.official').checked;
+            const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+            
+            let calculatedAmount = baseAmount;
+            
+            if (specialType === 'logistics') {
+                const buyoutRate = parseFloat(row.querySelector('.logistics-buyout-rate').value) || 0;
+                const returnCost = parseFloat(row.querySelector('.logistics-return-cost').value) || 0;
+                
+                if (buyoutRate > 0) {
+                    const effectiveRate = buyoutRate / 100;
+                    const additionalCost = (1 - effectiveRate) * returnCost;
+                    calculatedAmount = baseAmount + (baseAmount * (1 - effectiveRate) / effectiveRate) + additionalCost;
+                }
+            } else if (specialType === 'storage') {
+                const turnoverDays = parseFloat(row.querySelector('.storage-turnover-days').value) || 0;
+                calculatedAmount = baseAmount * turnoverDays / 2;
+            } else if (specialType === 'acquiring') {
+                const acquiringRate = parseFloat(row.querySelector('.acquiring-rate').value) || 0;
+                const sppDiscount = parseFloat(row.querySelector('.acquiring-spp').value) || 0;
+                
+                const amountAfterSPP = revenue * (1 - sppDiscount / 100);
+                calculatedAmount = amountAfterSPP * acquiringRate / 100;
+                
+                const effectivePercent = (calculatedAmount / revenue) * 100;
+                row.querySelector('.expense-percent').value = effectivePercent.toFixed(2);
+            } else if (specialType === 'kvv') {
+                const kvvRate = parseFloat(row.querySelector('.kvv-rate').value) || 0;
+                calculatedAmount = revenue * kvvRate / 100;
+                row.querySelector('.expense-percent').value = kvvRate.toFixed(2);
+            }
+            
+            const vatAmount = isOfficial ? calculateVATFromAmountWithVAT(calculatedAmount, vatRate) : 0;
+            row.querySelector('.vat-amount').value = vatAmount.toFixed(2);
+            
+            return {
+                amount: calculatedAmount,
+                vat: vatAmount
+            };
+        }
+        
+        function addExpenseHandlers(row) {
+            const amountInput = row.querySelector('.expense-amount');
+            const percentInput = row.querySelector('.expense-percent');
+            const calculatedAmountDiv = row.querySelector('.calculated-amount');
+            const usnAmountDiv = row.querySelector('.usn-amount');
+            const vatSelect = row.querySelector('.vat-rate');
+            const vatAmountInput = row.querySelector('.vat-amount');
+            const removeBtn = row.querySelector('.btn-remove');
+            const typeOptions = row.querySelectorAll('.expense-type-option');
+            const officialCheckbox = row.querySelector('.official');
+            
+            function updateCalculatedAmount() {
+                const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+                const typeOption = row.querySelector('.expense-type-option.selected');
+                const type = typeOption.dataset.type;
+                const isSpecial = row.classList.contains('special-expense');
+                
+                let calculatedAmount = 0;
+                
+                if (isSpecial) {
+                    const result = calculateSpecialExpense(row);
+                    calculatedAmount = result.amount;
+                    calculatedAmountDiv.textContent = formatMoney(calculatedAmount);
+                    row.dataset.calculatedAmount = calculatedAmount.toFixed(2);
+                } else {
+                    if (type === 'percent') {
+                        const percent = parseFloat(percentInput.value) || 0;
+                        calculatedAmount = revenue * percent / 100;
+                        calculatedAmountDiv.textContent = formatMoney(calculatedAmount);
+                        row.dataset.calculatedAmount = calculatedAmount.toFixed(2);
+                    } else {
+                        calculatedAmount = parseFloat(amountInput.value) || 0;
+                        calculatedAmountDiv.textContent = formatMoney(calculatedAmount);
+                        row.dataset.calculatedAmount = calculatedAmount.toFixed(2);
+                    }
+                    
+                    const isOfficial = officialCheckbox.checked;
+                    const vatRate = parseFloat(vatSelect.value) || 0;
+                    const vatAmount = isOfficial ? calculateVATFromAmountWithVAT(calculatedAmount, vatRate) : 0;
+                    vatAmountInput.value = vatAmount.toFixed(2);
+                }
+                
+                updateUsnAmountForRow(row, calculatedAmount, parseFloat(vatSelect.value) || 0, officialCheckbox.checked);
+                calculateTax();
+            }
+            
+            function updateUsnAmountForRow(row, amountWithVAT, vatRate, isOfficial) {
+                let usnAmount = 0;
+                
+                if (isOfficial) {
+                    if (currentTaxSystem === 'usn6' || currentTaxSystem === 'usn6_vat') {
+                        usnAmount = 0;
+                    }
+                    else if (currentTaxSystem === 'usn15') {
+                        usnAmount = amountWithVAT;
+                    }
+                    else if (currentTaxSystem === 'usn15_vat') {
+                        usnAmount = calculateAmountWithoutVAT(amountWithVAT, vatRate);
+                    }
+                }
+                
+                const usnAmountDiv = row.querySelector('.usn-amount');
+                usnAmountDiv.textContent = formatMoney(usnAmount);
+                row.dataset.usnAmount = usnAmount.toFixed(2);
+            }
+            
+            const specialParams = row.querySelectorAll('.param-input');
+            specialParams.forEach(param => {
+                param.addEventListener('input', updateCalculatedAmount);
+            });
+            
+            typeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    typeOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    const type = this.dataset.type;
+                    if (type === 'fixed') {
+                        amountInput.style.display = 'block';
+                        percentInput.style.display = 'none';
+                    } else {
+                        amountInput.style.display = 'none';
+                        percentInput.style.display = 'block';
+                    }
+                    
+                    updateCalculatedAmount();
+                });
+            });
+            
+            amountInput.addEventListener('input', updateCalculatedAmount);
+            percentInput.addEventListener('input', updateCalculatedAmount);
+            vatSelect.addEventListener('change', updateCalculatedAmount);
+            officialCheckbox.addEventListener('change', updateCalculatedAmount);
+            
+            removeBtn.addEventListener('click', function() {
+                row.remove();
+                calculateTax();
+            });
+            
+            updateCalculatedAmount();
+        }
+        
+        document.querySelectorAll('.expense-row').forEach(row => {
+            addExpenseHandlers(row);
+        });
+        
+        document.getElementById('revenue').addEventListener('input', function() {
+            document.querySelectorAll('.expense-row').forEach(row => {
+                const calculatedAmountDiv = row.querySelector('.calculated-amount');
+                const typeOption = row.querySelector('.expense-type-option.selected');
+                const type = typeOption.dataset.type;
+                const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+                const officialCheckbox = row.querySelector('.official');
+                const isSpecial = row.classList.contains('special-expense');
+                
+                if ((!isSpecial && type === 'percent') || (isSpecial && (row.dataset.special === 'acquiring' || row.dataset.special === 'kvv'))) {
+                    const percentInput = row.querySelector('.expense-percent');
+                    const percent = parseFloat(percentInput.value) || 0;
+                    const calculatedAmount = revenue * percent / 100;
+                    calculatedAmountDiv.textContent = formatMoney(calculatedAmount);
+                    row.dataset.calculatedAmount = calculatedAmount.toFixed(2);
+                    
+                    const vatSelect = row.querySelector('.vat-rate');
+                    const vatAmountInput = row.querySelector('.vat-amount');
+                    const vatRate = parseFloat(vatSelect.value) || 0;
+                    const vatAmount = officialCheckbox.checked ? calculateVATFromAmountWithVAT(calculatedAmount, vatRate) : 0;
+                    vatAmountInput.value = vatAmount.toFixed(2);
+                    
+                    updateUsnAmountForRow(row, calculatedAmount, vatRate, officialCheckbox.checked);
+                }
+            });
+            calculateTax();
+        });
+        
+        function updateUsnAmountForRow(row, amountWithVAT, vatRate, isOfficial) {
+            let usnAmount = 0;
+            
+            if (isOfficial) {
+                if (currentTaxSystem === 'usn6' || currentTaxSystem === 'usn6_vat') {
+                    usnAmount = 0;
+                }
+                else if (currentTaxSystem === 'usn15') {
+                    usnAmount = amountWithVAT;
+                }
+                else if (currentTaxSystem === 'usn15_vat') {
+                    usnAmount = calculateAmountWithoutVAT(amountWithVAT, vatRate);
+                }
+            }
+            
+            const usnAmountDiv = row.querySelector('.usn-amount');
+            usnAmountDiv.textContent = formatMoney(usnAmount);
+            row.dataset.usnAmount = usnAmount.toFixed(2);
+        }
+        
+        function calculateTax() {
+            const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+            
+            const outputVAT = calculateVATFromAmountWithVAT(revenue, revenueVatRate);
+            const revenueWithoutVAT = calculateAmountWithoutVAT(revenue, revenueVatRate);
+            
+            let totalExpenses = 0;
+            let officialExpensesForUSN = 0;
+            let officialExpensesDisplay = 0;
+            let unofficialExpenses = 0;
+            let inputVAT = 0;
+            
+            document.querySelectorAll('.expense-row').forEach(row => {
+                const amountWithVAT = parseFloat(row.dataset.calculatedAmount) || 0;
+                const vatAmount = parseFloat(row.querySelector('.vat-amount').value) || 0;
+                const isOfficial = row.querySelector('.official').checked;
+                const vatRate = parseFloat(row.querySelector('.vat-rate').value) || 0;
+                
+                totalExpenses += amountWithVAT;
+                
+                if (isOfficial) {
+                    officialExpensesDisplay += amountWithVAT;
+                    inputVAT += vatAmount;
+                    
+                    if (currentTaxSystem === 'usn6' || currentTaxSystem === 'usn6_vat') {
+                    }
+                    else if (currentTaxSystem === 'usn15') {
+                        officialExpensesForUSN += amountWithVAT;
+                    }
+                    else if (currentTaxSystem === 'usn15_vat') {
+                        const amountWithoutVAT = calculateAmountWithoutVAT(amountWithVAT, vatRate);
+                        officialExpensesForUSN += amountWithoutVAT;
+                    }
+                } else {
+                    unofficialExpenses += amountWithVAT;
+                }
+            });
+            
+            let usnTax = 0;
+            let vatTax = 0;
+            let vatCredit = 0;
+            let deductibleVAT = 0;
+            let revenueForUSN = 0;
+            
+            const canDeductVAT = (revenueVatRate === 10 || revenueVatRate === 22);
+            
+            switch(currentTaxSystem) {
+                case 'usn6':
+                    revenueForUSN = revenue;
+                    usnTax = revenueForUSN * 0.06;
+                    vatTax = 0;
+                    break;
+                    
+                case 'usn15':
+                    revenueForUSN = revenue;
+                    const taxBase = Math.max(0, revenueForUSN - officialExpensesForUSN);
+                    usnTax = taxBase * 0.15;
+                    vatTax = 0;
+                    break;
+                    
+                case 'usn6_vat':
+                    revenueForUSN = revenueWithoutVAT;
+                    usnTax = revenueForUSN * 0.06;
+                    
+                    if (revenueVatRate === 5 || revenueVatRate === 7) {
+                        vatTax = outputVAT;
+                        vatCredit = 0;
+                    } else {
+                        deductibleVAT = canDeductVAT ? inputVAT : 0;
+                        if (outputVAT > deductibleVAT) {
+                            vatTax = outputVAT - deductibleVAT;
+                            vatCredit = 0;
+                        } else {
+                            vatTax = 0;
+                            vatCredit = deductibleVAT - outputVAT;
+                        }
+                    }
+                    break;
+                    
+                case 'usn15_vat':
+                    revenueForUSN = revenueWithoutVAT;
+                    const taxBaseVat = Math.max(0, revenueForUSN - officialExpensesForUSN);
+                    usnTax = taxBaseVat * 0.15;
+                    
+                    if (revenueVatRate === 5 || revenueVatRate === 7) {
+                        vatTax = outputVAT;
+                        vatCredit = 0;
+                    } else {
+                        deductibleVAT = canDeductVAT ? inputVAT : 0;
+                        if (outputVAT > deductibleVAT) {
+                            vatTax = outputVAT - deductibleVAT;
+                            vatCredit = 0;
+                        } else {
+                            vatTax = 0;
+                            vatCredit = deductibleVAT - outputVAT;
+                        }
+                    }
+                    break;
+            }
+            
+            const totalTax = usnTax + vatTax;
+            let profit = revenue - totalExpenses - totalTax;
+            
+            document.getElementById('result-revenue').textContent = formatMoney(revenue);
+            document.getElementById('result-revenue-vat').textContent = formatMoney(outputVAT);
+            document.getElementById('result-revenue-without-vat').textContent = formatMoney(revenueForUSN);
+            document.getElementById('result-total-expenses').textContent = formatMoney(totalExpenses);
+            document.getElementById('result-official-expenses').textContent = formatMoney(officialExpensesDisplay);
+            document.getElementById('result-unofficial-expenses').textContent = formatMoney(unofficialExpenses);
+            document.getElementById('result-usn-expenses').textContent = formatMoney(officialExpensesForUSN);
+            document.getElementById('result-input-vat').textContent = formatMoney(inputVAT);
+            document.getElementById('result-usn-tax').textContent = formatMoney(usnTax);
+            document.getElementById('result-vat-tax').textContent = formatMoney(vatTax);
+            document.getElementById('result-vat-credit').textContent = formatMoney(vatCredit);
+            document.getElementById('result-total-tax').textContent = formatMoney(totalTax);
+            
+            const profitElement = document.getElementById('result-profit');
+            profitElement.textContent = formatMoney(profit);
+            
+            if (profit < 0) {
+                profitElement.classList.add('loss');
+                profitElement.classList.remove('profit');
+            } else {
+                profitElement.classList.add('profit');
+                profitElement.classList.remove('loss');
+            }
+        }
+        
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('ru-RU', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount) + ' руб.';
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateVatOptions();
+            updateVatVisibility();
+            calculateTax();
+        });
+        
+        calculateTax();
+    </script>
+</body>
+</html>
